@@ -1,3 +1,10 @@
+# =============================================================================
+# Script Name: get_attributes.py
+# Description: Fetches game features from the Steam Store API and encodes them
+#              into a one-hot encoded feature matrix.
+# Author: Jake Mitton
+# Date: 2026
+# =============================================================================
 import pandas as pd
 import numpy as np
 import requests
@@ -75,10 +82,10 @@ def collect_features(appids):
 records, failed_ids, invalid_ids = collect_features(appids)
 
 content_df = pd.DataFrame(records)
-content_df.to_csv("game_features.csv", index=False)
+content_df.to_csv("../data/game_features_raw.csv", index=False)
 
-pd.Series(failed_ids).to_csv("failed_ids.csv", index=False, header=["appid"])
-pd.Series(invalid_ids).to_csv("invalid_ids.csv", index=False, header=["appid"])
+pd.Series(failed_ids).to_csv("../data/failed_ids.csv", index=False, header=["appid"])
+pd.Series(invalid_ids).to_csv("../data/invalid_ids.csv", index=False, header=["appid"])
 
 print(f"\nDone.")
 print(f"  Collected: {len(records)} games")
@@ -89,3 +96,27 @@ print("Running Sanity Checks on collected data:")
 print(df.shape)
 print(df.head())
 print(df.isnull().sum())
+
+# --- One-hot encode the features ---
+def encode_features(content_df):
+    # Explode and one-hot encode genres
+    genres_dummies = content_df['genres'].explode().str.lower().str.replace(' ', '_').str.replace('&', '&')
+    genres_dummies = pd.get_dummies(genres_dummies).groupby(level=0).max()
+    genres_dummies.columns = ['genre_' + col for col in genres_dummies.columns]
+
+    # Explode and one-hot encode categories
+    cats_dummies = content_df['categories'].explode().str.lower().str.replace(' ', '_')
+    cats_dummies = pd.get_dummies(cats_dummies).groupby(level=0).max()
+    cats_dummies.columns = ['cat_' + col for col in cats_dummies.columns]
+
+    # Explode and one-hot encode platforms
+    platforms_dummies = content_df['platforms'].explode().str.lower()
+    platforms_dummies = pd.get_dummies(platforms_dummies).groupby(level=0).max()
+
+    # Combine all features with appid
+    feature_matrix = pd.concat([content_df[['appid']], genres_dummies, cats_dummies, platforms_dummies], axis=1).fillna(0)
+    return feature_matrix
+
+feature_matrix = encode_features(content_df)
+feature_matrix.to_csv("../data/game_features.csv", index=False)
+print(f"Feature matrix shape: {feature_matrix.shape}")

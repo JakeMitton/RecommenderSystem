@@ -1,6 +1,15 @@
+# =============================================================================
+# Script Name: preprocessing.py
+# Description: Preprocesses the raw review data by filtering top 500 most reviewed games,
+#			   applying k-filtering to restrict dataset to users and games with minimum 3 
+# 			   reviews and ensures all games have features aquired by generate_features.py
+# Author: Jake Mitton
+# Date: 2026
+# =============================================================================
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import subprocess
 
 initial_df = pd.read_csv('../data/initial_data.csv')
 filtered_df = initial_df[['appid', 'game', 'author_steamid', 'voted_up', 'timestamp_created']]
@@ -113,8 +122,15 @@ filtered_df = filter_that_data(filtered_df)
 # --- Statistics for Reviews Per Game ---
 get_stats_for_that_data(filtered_df, "Post First Filering", "post_filter_reviews_per_game_stats", "post_filter_reviews_per_user_stats", "post_filter_reviews_per_game_histogram", "post_filter_reviews_per_user_histogram", False)
 
-# --- Check the games against the game_features dataset to ensure we have features for all the games we are keeping ---
+# --- Run the get_attributes.py script to fetch game features for the games we are keeping ---
+# first save the filtered dataset so that get_attributes uses the correct current data.
+filtered_df.to_csv('../data/dataset.csv', index=False)
+# then run get attributes to get the features of the games
+subprocess.run(['python3', 'get_attributes.py'], check=True)
+# get_attributes saves the features matrix to the data folder so we can import it for the next steps
 game_features_df = pd.read_csv('../data/game_features.csv')
+
+# --- Check the games against the game_features dataset to ensure we have features for all the games we are keeping ---
 missing_games = filtered_df[~filtered_df['appid'].isin(game_features_df['appid'])]
 print(f"\nGames missing from feature matrix: {missing_games['appid'].nunique()}")
 

@@ -21,7 +21,7 @@ pip install -r requirements.txt
 ```
 
 ## Usage
-1. Run `preprocessing.py` to filter and prepare the dataset
+1. Run `preprocessing.py` to filter and prepare the dataset, note preprocessing.py calls get_attributes.py which runs the Steam Store API
 2. Run `splitting.py` to generate train/test splits
 3. Run `main.py` to train models and evaluate results
 

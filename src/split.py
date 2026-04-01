@@ -1,3 +1,11 @@
+# =============================================================================
+# Script Name: split.py
+# Description: Splits the filtered dataset into training and testing sets
+#			   using local temporal splitting (aka "leave one out" based on 
+#			   date_created). 	
+# Author: Jake Mitton
+# Date: 2026
+# =============================================================================
 import pandas as pd
 
 df = pd.read_csv('../data/dataset.csv')

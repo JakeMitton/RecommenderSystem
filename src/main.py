@@ -1,3 +1,13 @@
+# =============================================================================
+# Script Name: main.py
+# Description: Main script for the Steam game recommendation system. Implements 
+#              Collaborative Filtering using Cornac, a Content-Based model using 
+#              cosine similarity, and a Weighted Hybrid model combining the two
+#              approached. Evaluated the models using Precision@12, Recall@12, and 
+#              NDCG@12 metrics
+# Author: Jake Mitton
+# Date: 2026
+# =============================================================================
 import pandas as pd
 import numpy as np
 import cornac
